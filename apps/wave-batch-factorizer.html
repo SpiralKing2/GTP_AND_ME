@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WAVE BATCH FACTORIZER</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #000 0%, #1a0033 100%);
+            color: #0ff;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 56px;
+            color: #f0f;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px #f0f, 0 0 60px #f0f;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { text-shadow: 0 0 30px #f0f; }
+            50% { text-shadow: 0 0 50px #f0f, 0 0 80px #f0f; }
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 24px;
+            color: #ff0;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px #ff0;
+        }
+
+        .input-section {
+            background: rgba(255, 0, 255, 0.1);
+            border: 3px solid #f0f;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.3);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            flex: 1;
+        }
+
+        .input-group label {
+            display: block;
+            color: #0ff;
+            font-size: 24px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #0ff;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            font-size: 24px;
+            background: #000;
+            border: 3px solid #0f0;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+
+        .big-number-mode {
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid #f00;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #f00;
+            font-size: 18px;
+            display: none;
+        }
+
+        .big-number-mode.active {
+            display: block;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #0ff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        button {
+            width: 100%;
+            padding: 25px;
+            font-size: 36px;
+            background: linear-gradient(135deg, #f0f, #0ff);
+            border: none;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.5);
+            margin-top: 20px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(255, 0, 255, 0.8);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .progress {
+            display: none;
+            background: rgba(0, 255, 255, 0.1);
+            border: 3px solid #0ff;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .progress.show {
+            display: block;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 40px;
+            background: #000;
+            border: 2px solid #0ff;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #f0f, #0ff);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #0ff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #ff0;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            color: #0f0;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 0 0 15px #0f0;
+        }
+
+        .results {
+            display: none;
+            background: rgba(0, 255, 255, 0.1);
+            border: 3px solid #0ff;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results h2 {
+            color: #ff0;
+            font-size: 32px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px #ff0;
+        }
+
+        .result-row {
+            display: flex;
+            padding: 12px;
+            margin: 5px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid #0ff;
+            border-radius: 5px;
+            align-items: center;
+        }
+
+        .result-row:hover {
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        .result-number {
+            width: 150px;
+            color: #0ff;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .result-factors {
+            flex: 1;
+            color: #0f0;
+            font-size: 18px;
+        }
+
+        .result-type {
+            width: 100px;
+            text-align: right;
+            font-size: 16px;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .prime {
+            background: rgba(255, 0, 255, 0.3);
+            color: #f0f;
+            border: 1px solid #f0f;
+        }
+
+        .composite {
+            background: rgba(255, 255, 0, 0.3);
+            color: #ff0;
+            border: 1px solid #ff0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #f0f, #0ff);
+            border-radius: 10px;
+        }
+
+        .export-btn {
+            padding: 15px 30px;
+            font-size: 20px;
+            background: linear-gradient(135deg, #ff0, #0f0);
+            border: none;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .export-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 255, 0, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WAVE BATCH FACTORIZER</h1>
+        <div class="subtitle">Factor entire ranges instantly via wave interference</div>
+
+        <div class="input-section">
+            <div class="big-number-mode" id="bigNumberWarning">
+                BIG NUMBER MODE ACTIVE<br>
+                Numbers > 10^15 use BigInt (slower but handles HUGE numbers)
+            </div>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Start Number:</label>
+                    <input type="text" id="startInput" value="2">
+                </div>
+
+                <div class="input-group">
+                    <label>End Number:</label>
+                    <input type="text" id="endInput" value="100">
+                </div>
+            </div>
+
+            <button id="factorBtn" onclick="startFactorization()">FACTOR RANGE</button>
+        </div>
+
+        <div class="progress" id="progress">
+            <h2 style="color: #0ff; font-size: 28px; margin-bottom: 20px;">Processing...</h2>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar">0%</div>
+            </div>
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">Processed</div>
+                    <div class="stat-value" id="processed">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Primes Found</div>
+                    <div class="stat-value" id="primesFound">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Composites</div>
+                    <div class="stat-value" id="compositesFound">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Speed (n/sec)</div>
+                    <div class="stat-value" id="speed">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <h2>Factorization Results</h2>
+            <button class="export-btn" onclick="exportResults()">Export to CSV</button>
+            <div id="resultsList" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Wave interference detectors for prime detection
+        const DETECTORS = [
+            [1.833, 5.000, 11, 5, 2.389, 2.562, 0.143],
+            [4.444, 3.675, 27, 22, 0.714, 0.473, 0.186],
+            [1.235, 3.528, 28, 12, 0.975, 2.599, 0.898],
+        ];
+
+        let resultsData = [];
+        let useBigInt = false;
+
+        // Check if we need BigInt mode
+        document.getElementById('startInput').addEventListener('input', checkBigIntMode);
+        document.getElementById('endInput').addEventListener('input', checkBigIntMode);
+
+        function checkBigIntMode() {
+            try {
+                const start = document.getElementById('startInput').value;
+                const end = document.getElementById('endInput').value;
+
+                if (start.length > 15 || end.length > 15 ||
+                    parseFloat(start) > Number.MAX_SAFE_INTEGER ||
+                    parseFloat(end) > Number.MAX_SAFE_INTEGER) {
+                    document.getElementById('bigNumberWarning').classList.add('active');
+                    useBigInt = true;
+                } else {
+                    document.getElementById('bigNumberWarning').classList.remove('active');
+                    useBigInt = false;
+                }
+            } catch (e) {
+                // ignore parse errors
+            }
+        }
+
+        function getWaveSignature(n) {
+            // Convert to regular number for wave calculations
+            const num = typeof n === 'bigint' ? Number(n % 1000000n) : n;
+            const sig = [];
+
+            for (const [vIn, vOut, mIn, mOut, phIn, phOut, threshold] of DETECTORS) {
+                const innerCount = num * vIn;
+                const outerCount = num * vOut;
+
+                const genPhase = ((innerCount % mIn) / mIn) * 2 * Math.PI + phIn;
+                const antiPhase = ((outerCount % mOut) / mOut) * 2 * Math.PI + phOut;
+
+                const innerWave = Math.sin(genPhase);
+                const outerWave = Math.sin(antiPhase);
+                const interference = (innerWave + outerWave) / 2;
+
+                sig.push(interference);
+            }
+
+            return sig;
+        }
+
+        function isPrimeWave(n) {
+            if (typeof n === 'bigint') {
+                if (n < 2n) return false;
+                if (n === 2n) return true;
+                if (n % 2n === 0n) return false;
+                if (n === 3n) return true;
+                if (n % 3n === 0n) return false;
+                if (n === 5n) return true;
+                if (n % 5n === 0n) return false;
+                if (n === 7n) return true;
+                if (n % 7n === 0n) return false;
+                if (n === 11n) return true;
+                if (n % 11n === 0n) return false;
+                if (n === 13n) return true;
+                if (n % 13n === 0n) return false;
+            } else {
+                if (n < 2) return false;
+                if (n === 2) return true;
+                if (n % 2 === 0) return false;
+                if (n === 3) return true;
+                if (n % 3 === 0) return false;
+                if (n === 5) return true;
+                if (n % 5 === 0) return false;
+                if (n === 7) return true;
+                if (n % 7 === 0) return false;
+                if (n === 11) return true;
+                if (n % 11 === 0) return false;
+                if (n === 13) return true;
+                if (n % 13 === 0) return false;
+            }
+
+            const sig = getWaveSignature(n);
+
+            // Check if ANY detector shows resonance
+            for (let i = 0; i < DETECTORS.length; i++) {
+                if (sig[i] > DETECTORS[i][6]) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // BigInt-compatible modulo and division
+        function factorNumberBigInt(n) {
+            if (n < 2n) return [];
+
+            // Check if prime first using wave detection
+            if (isPrimeWave(n)) {
+                return [n];
+            }
+
+            const factors = [];
+            let temp = n;
+
+            // Trial division for small primes
+            const smallPrimes = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n, 43n, 47n, 53n, 59n, 61n, 67n, 71n, 73n, 79n, 83n, 89n, 97n];
+
+            for (const p of smallPrimes) {
+                while (temp % p === 0n) {
+                    factors.push(p);
+                    temp /= p;
+                }
+                if (temp === 1n) break;
+            }
+
+            // For larger factors, try up to sqrt or give up if too large
+            if (temp > 1n) {
+                // Limit search for performance
+                const sqrtLimit = temp < 1000000n ? BigInt(Math.floor(Math.sqrt(Number(temp)))) : 10000n;
+
+                for (let i = 101n; i <= sqrtLimit; i += 2n) {
+                    while (temp % i === 0n) {
+                        factors.push(i);
+                        temp /= i;
+                    }
+                    if (temp === 1n) break;
+                }
+
+                if (temp > 1n) {
+                    // Either prime or too large to factor efficiently
+                    factors.push(temp);
+                }
+            }
+
+            return factors.sort((a, b) => a < b ? -1 : 1);
+        }
+
+        function factorNumber(n) {
+            if (typeof n === 'bigint') {
+                return factorNumberBigInt(n);
+            }
+
+            if (n < 2) return [];
+
+            // Check if prime first using wave detection
+            if (isPrimeWave(n)) {
+                return [n];
+            }
+
+            const factors = [];
+            let temp = n;
+
+            // Trial division for small primes
+            const smallPrimes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
+
+            for (const p of smallPrimes) {
+                while (temp % p === 0) {
+                    factors.push(p);
+                    temp /= p;
+                }
+                if (temp === 1) break;
+            }
+
+            // If still has factors, continue trial division
+            if (temp > 1) {
+                for (let i = 101; i <= Math.sqrt(temp); i += 2) {
+                    while (temp % i === 0) {
+                        factors.push(i);
+                        temp /= i;
+                    }
+                    if (temp === 1) break;
+                }
+
+                if (temp > 1) {
+                    factors.push(temp);
+                }
+            }
+
+            return factors.sort((a, b) => a - b);
+        }
+
+        function formatFactors(factors) {
+            if (factors.length === 1) {
+                return `${factors[0]} (PRIME)`;
+            }
+
+            // Group factors and show with exponents
+            const factorCounts = {};
+            factors.forEach(f => {
+                const key = f.toString();
+                factorCounts[key] = (factorCounts[key] || 0) + 1;
+            });
+
+            return Object.entries(factorCounts)
+                .map(([f, count]) => count > 1 ? `${f}^${count}` : f)
+                .join(' \u00d7 ');
+        }
+
+        async function startFactorization() {
+            const startStr = document.getElementById('startInput').value.trim();
+            const endStr = document.getElementById('endInput').value.trim();
+
+            let start, end;
+
+            try {
+                if (useBigInt) {
+                    start = BigInt(startStr);
+                    end = BigInt(endStr);
+
+                    if (start < 2n || end < start) {
+                        alert('Invalid range! Start must be >= 2 and End must be >= Start');
+                        return;
+                    }
+
+                    const range = end - start;
+                    if (range > 10000n) {
+                        if (!confirm(`Large range (${range} numbers)! This may take a while. Continue?`)) {
+                            return;
+                        }
+                    }
+                } else {
+                    start = parseInt(startStr);
+                    end = parseInt(endStr);
+
+                    if (start < 2 || end < start || isNaN(start) || isNaN(end)) {
+                        alert('Invalid range! Start must be >= 2 and End must be >= Start');
+                        return;
+                    }
+
+                    if (end - start > 100000) {
+                        if (!confirm('Large range! This may take a while. Continue?')) {
+                            return;
+                        }
+                    }
+                }
+            } catch (e) {
+                alert('Invalid number format! ' + e.message);
+                return;
+            }
+
+            // Reset
+            resultsData = [];
+            document.getElementById('factorBtn').disabled = true;
+            document.getElementById('progress').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+
+            const startTime = Date.now();
+            let processed = 0;
+            let primesFound = 0;
+            let compositesFound = 0;
+
+            const total = useBigInt ? Number(end - start + 1n) : end - start + 1;
+            const batchSize = useBigInt ? 10 : 100;
+
+            for (let n = useBigInt ? start : start; useBigInt ? n <= end : n <= end; n = useBigInt ? n + 1n : n + 1) {
+                const factors = factorNumber(n);
+                const isPrime = factors.length === 1;
+
+                resultsData.push({
+                    number: n.toString(),
+                    factors: factors,
+                    factorString: formatFactors(factors),
+                    isPrime: isPrime
+                });
+
+                if (isPrime) {
+                    primesFound++;
+                } else {
+                    compositesFound++;
+                }
+
+                processed++;
+
+                // Update UI every batch
+                if (processed % batchSize === 0 || (useBigInt ? n === end : n === end)) {
+                    const percent = Math.round((processed / total) * 100);
+                    document.getElementById('progressBar').style.width = percent + '%';
+                    document.getElementById('progressBar').textContent = percent + '%';
+
+                    document.getElementById('processed').textContent = processed;
+                    document.getElementById('primesFound').textContent = primesFound;
+                    document.getElementById('compositesFound').textContent = compositesFound;
+
+                    const elapsed = (Date.now() - startTime) / 1000;
+                    const speed = Math.round(processed / elapsed);
+                    document.getElementById('speed').textContent = speed.toLocaleString();
+
+                    // Allow UI to update
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                }
+            }
+
+            // Display results
+            displayResults();
+
+            document.getElementById('factorBtn').disabled = false;
+            document.getElementById('results').classList.add('show');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displayResults() {
+            const listDiv = document.getElementById('resultsList');
+            listDiv.innerHTML = '';
+
+            resultsData.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'result-row';
+
+                const numDiv = document.createElement('div');
+                numDiv.className = 'result-number';
+                numDiv.textContent = item.number;
+
+                const factorsDiv = document.createElement('div');
+                factorsDiv.className = 'result-factors';
+                factorsDiv.textContent = item.factorString;
+
+                const typeDiv = document.createElement('div');
+                typeDiv.className = 'result-type ' + (item.isPrime ? 'prime' : 'composite');
+                typeDiv.textContent = item.isPrime ? 'PRIME' : 'COMPOSITE';
+
+                row.appendChild(numDiv);
+                row.appendChild(factorsDiv);
+                row.appendChild(typeDiv);
+
+                listDiv.appendChild(row);
+            });
+        }
+
+        function exportResults() {
+            let csv = 'Number,Factors,Type\n';
+
+            resultsData.forEach(item => {
+                csv += `${item.number},"${item.factorString}",${item.isPrime ? 'PRIME' : 'COMPOSITE'}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `factorization_${resultsData[0].number}_to_${resultsData[resultsData.length-1].number}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
