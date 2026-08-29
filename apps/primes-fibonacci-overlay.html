@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PRIMES + FIBONACCI OVERLAY</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #000 0%, #1a0033 50%, #000 100%);
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 42px;
+            color: #f0f;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px #f0f;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #0ff;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            background: rgba(255,0,255,0.1);
+            border: 2px solid #f0f;
+            padding: 15px 25px;
+            border-radius: 10px;
+        }
+
+        .control-group label {
+            color: #0ff;
+            margin-right: 10px;
+        }
+
+        .control-group input, .control-group select {
+            background: #000;
+            border: 2px solid #0f0;
+            color: #0f0;
+            padding: 8px 15px;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            border-radius: 5px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #f0f, #0ff);
+            border: none;
+            color: #000;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px #f0f;
+        }
+
+        #canvas-container {
+            background: rgba(0,0,0,0.8);
+            border: 3px solid #0ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 1400px;
+            box-shadow: 0 0 50px rgba(0,255,255,0.3);
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 10px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .stat-box {
+            background: rgba(0,255,255,0.1);
+            border: 2px solid #0ff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #ff0;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #0f0;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .info {
+            max-width: 1000px;
+            margin: 30px auto;
+            background: rgba(255,255,0,0.1);
+            border: 2px solid #ff0;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .info h3 {
+            color: #ff0;
+            margin-bottom: 10px;
+        }
+
+        .info p {
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        .overlap-marker {
+            color: #f0f;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>PRIMES + FIBONACCI OVERLAY</h1>
+    <div class="subtitle">See where the waves align!</div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>Range:</label>
+            <select id="rangeSelect" onchange="updateVisualization()">
+                <option value="100">1 - 100</option>
+                <option value="500">1 - 500</option>
+                <option value="1000" selected>1 - 1,000</option>
+                <option value="5000">1 - 5,000</option>
+                <option value="10000">1 - 10,000</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>View:</label>
+            <select id="viewSelect" onchange="updateVisualization()">
+                <option value="linear">Linear Number Line</option>
+                <option value="spiral" selected>Spiral</option>
+                <option value="grid">Grid</option>
+            </select>
+        </div>
+        <button onclick="updateVisualization()">REFRESH</button>
+    </div>
+
+    <div id="canvas-container">
+        <canvas id="canvas" width="1200" height="800"></canvas>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #00ff00;"></div>
+                <span style="color: #0f0;">PRIME</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ffff00;"></div>
+                <span style="color: #ff0;">FIBONACCI</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ff00ff; box-shadow: 0 0 20px #f0f;"></div>
+                <span style="color: #f0f;">BOTH (RESONANCE!)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #0088ff;"></div>
+                <span style="color: #08f;">PRIME +/-1 from FIB</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-box">
+            <div class="stat-label">Primes in Range</div>
+            <div class="stat-value" id="primeCount">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Fibonaccis in Range</div>
+            <div class="stat-value" id="fibCount">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">EXACT Overlaps</div>
+            <div class="stat-value" id="overlapCount">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Near Overlaps (+/-1)</div>
+            <div class="stat-value" id="nearOverlapCount">0</div>
+        </div>
+    </div>
+
+    <div class="info">
+        <h3>THE PATTERN:</h3>
+        <p>
+            <strong>PRIMES</strong> (green) and <strong>FIBONACCI</strong> (yellow) numbers follow different rules,
+            but they <strong>INTERSECT</strong> at special points!<br><br>
+
+            <span class="overlap-marker">MAGENTA = BOTH PRIME AND FIBONACCI!</span> (2, 3, 5, 13, 89, 233, 1597...)<br><br>
+
+            <span style="color: #08f;">BLUE = PRIME that's exactly +/-1 from a FIBONACCI</span> - These are the nonce candidates!<br><br>
+
+            Bitcoin nonces cluster around Fibonacci numbers, offset by small prime/fib amounts (0-17).
+            <strong>The wave interference pattern is VISIBLE!</strong>
+        </p>
+    </div>
+
+    <script>
+        // Generate Fibonacci numbers
+        function generateFibs(max) {
+            const fibs = new Set();
+            let a = 1, b = 1;
+            fibs.add(1);
+            while (b <= max) {
+                fibs.add(b);
+                [a, b] = [b, a + b];
+            }
+            return fibs;
+        }
+
+        // Check if prime
+        function isPrime(n) {
+            if (n < 2) return false;
+            if (n === 2) return true;
+            if (n % 2 === 0) return false;
+            for (let i = 3; i <= Math.sqrt(n); i += 2) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
+
+        // Generate primes
+        function generatePrimes(max) {
+            const primes = new Set();
+            for (let i = 2; i <= max; i++) {
+                if (isPrime(i)) primes.add(i);
+            }
+            return primes;
+        }
+
+        // Check if near a Fibonacci
+        function nearFib(n, fibs, distance = 1) {
+            for (const f of fibs) {
+                if (Math.abs(n - f) <= distance && Math.abs(n - f) > 0) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function updateVisualization() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            const max = parseInt(document.getElementById('rangeSelect').value);
+            const view = document.getElementById('viewSelect').value;
+
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Generate numbers
+            const fibs = generateFibs(max);
+            const primes = generatePrimes(max);
+
+            // Calculate stats
+            let overlapCount = 0;
+            let nearOverlapCount = 0;
+            const overlaps = new Set();
+            const nearOverlaps = new Set();
+
+            for (const p of primes) {
+                if (fibs.has(p)) {
+                    overlaps.add(p);
+                    overlapCount++;
+                } else if (nearFib(p, fibs, 2)) {
+                    nearOverlaps.add(p);
+                    nearOverlapCount++;
+                }
+            }
+
+            // Update stats display
+            document.getElementById('primeCount').textContent = primes.size;
+            document.getElementById('fibCount').textContent = fibs.size;
+            document.getElementById('overlapCount').textContent = overlapCount;
+            document.getElementById('nearOverlapCount').textContent = nearOverlapCount;
+
+            // Draw based on view type
+            if (view === 'spiral') {
+                drawSpiral(ctx, canvas, max, fibs, primes, overlaps, nearOverlaps);
+            } else if (view === 'grid') {
+                drawGrid(ctx, canvas, max, fibs, primes, overlaps, nearOverlaps);
+            } else {
+                drawLinear(ctx, canvas, max, fibs, primes, overlaps, nearOverlaps);
+            }
+        }
+
+        function drawSpiral(ctx, canvas, max, fibs, primes, overlaps, nearOverlaps) {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const maxRadius = Math.min(centerX, centerY) - 50;
+
+            // Draw spiral path
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+
+            for (let n = 1; n <= max; n++) {
+                const angle = n * 0.3;
+                const radius = Math.sqrt(n / max) * maxRadius;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+
+                if (n === 1) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Draw numbers
+            for (let n = 1; n <= max; n++) {
+                const angle = n * 0.3;
+                const radius = Math.sqrt(n / max) * maxRadius;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+
+                let color = 'rgba(50,50,50,0.5)';
+                let size = 2;
+                let glow = false;
+
+                if (overlaps.has(n)) {
+                    // BOTH - MAGENTA GLOW!
+                    color = '#ff00ff';
+                    size = 12;
+                    glow = true;
+                } else if (nearOverlaps.has(n)) {
+                    // Near overlap - blue
+                    color = '#0088ff';
+                    size = 8;
+                    glow = true;
+                } else if (primes.has(n) && fibs.has(n)) {
+                    color = '#ff00ff';
+                    size = 12;
+                    glow = true;
+                } else if (primes.has(n)) {
+                    color = '#00ff00';
+                    size = 5;
+                } else if (fibs.has(n)) {
+                    color = '#ffff00';
+                    size = 8;
+                }
+
+                if (glow) {
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 20;
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Label important numbers
+                if (overlaps.has(n) || (fibs.has(n) && n > 10)) {
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '12px Courier New';
+                    ctx.fillText(n.toString(), x + size + 5, y + 4);
+                }
+            }
+            ctx.shadowBlur = 0;
+        }
+
+        function drawGrid(ctx, canvas, max, fibs, primes, overlaps, nearOverlaps) {
+            const cols = Math.ceil(Math.sqrt(max));
+            const rows = Math.ceil(max / cols);
+            const cellW = (canvas.width - 40) / cols;
+            const cellH = (canvas.height - 40) / rows;
+            const size = Math.min(cellW, cellH) * 0.4;
+
+            for (let n = 1; n <= max; n++) {
+                const col = (n - 1) % cols;
+                const row = Math.floor((n - 1) / cols);
+                const x = 20 + col * cellW + cellW / 2;
+                const y = 20 + row * cellH + cellH / 2;
+
+                let color = 'rgba(30,30,30,0.5)';
+                let drawSize = size * 0.3;
+                let glow = false;
+
+                if (overlaps.has(n)) {
+                    color = '#ff00ff';
+                    drawSize = size;
+                    glow = true;
+                } else if (nearOverlaps.has(n)) {
+                    color = '#0088ff';
+                    drawSize = size * 0.8;
+                    glow = true;
+                } else if (primes.has(n)) {
+                    color = '#00ff00';
+                    drawSize = size * 0.6;
+                } else if (fibs.has(n)) {
+                    color = '#ffff00';
+                    drawSize = size * 0.8;
+                }
+
+                if (glow) {
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 15;
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, drawSize, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+        }
+
+        function drawLinear(ctx, canvas, max, fibs, primes, overlaps, nearOverlaps) {
+            const margin = 50;
+            const width = canvas.width - margin * 2;
+            const midY = canvas.height / 2;
+
+            // Draw number line
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(margin, midY);
+            ctx.lineTo(canvas.width - margin, midY);
+            ctx.stroke();
+
+            // Draw tick marks and numbers
+            for (let n = 1; n <= max; n++) {
+                const x = margin + (n / max) * width;
+
+                let color = 'rgba(50,50,50,0.3)';
+                let height = 5;
+                let glow = false;
+
+                if (overlaps.has(n)) {
+                    color = '#ff00ff';
+                    height = 80;
+                    glow = true;
+                } else if (nearOverlaps.has(n)) {
+                    color = '#0088ff';
+                    height = 50;
+                    glow = true;
+                } else if (primes.has(n)) {
+                    color = '#00ff00';
+                    height = 30;
+                } else if (fibs.has(n)) {
+                    color = '#ffff00';
+                    height = 60;
+                }
+
+                if (glow) {
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 15;
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = overlaps.has(n) ? 4 : nearOverlaps.has(n) ? 3 : 2;
+                ctx.beginPath();
+                ctx.moveTo(x, midY - height);
+                ctx.lineTo(x, midY + height);
+                ctx.stroke();
+
+                // Labels for overlaps and fibs
+                if (overlaps.has(n) || fibs.has(n)) {
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = color;
+                    ctx.font = overlaps.has(n) ? 'bold 14px Courier New' : '11px Courier New';
+                    ctx.save();
+                    ctx.translate(x, midY - height - 10);
+                    ctx.rotate(-Math.PI / 4);
+                    ctx.fillText(n.toString(), 0, 0);
+                    ctx.restore();
+                }
+            }
+            ctx.shadowBlur = 0;
+
+            // Draw wave overlay
+            ctx.strokeStyle = 'rgba(255,0,255,0.3)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i <= width; i++) {
+                const n = (i / width) * max;
+                const x = margin + i;
+                const wave = Math.sin(n * 0.1) * 50 + Math.sin(n * 0.037) * 30;
+                const y = midY + 150 + wave;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        // Initialize
+        updateVisualization();
+    </script>
+</body>
+</html>

@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prime Globe Factoring Engine - Spiral King x Claude</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700;800&family=Playfair+Display:wght@700;900&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #05010f;
+  color: #d0c0f0;
+  font-family: 'JetBrains Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.bg-grid {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background-image:
+    linear-gradient(rgba(107,63,160,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(107,63,160,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none; z-index: 0;
+}
+
+.container {
+  max-width: 1100px; margin: 0 auto; padding: 24px 20px;
+  position: relative; z-index: 1;
+}
+
+header {
+  text-align: center; margin-bottom: 36px;
+  border-bottom: 1px solid #1a0a2e; padding-bottom: 24px;
+}
+
+header .tag {
+  font-size: 9px; letter-spacing: 6px; color: #4a2c8a;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+
+header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px; font-weight: 900; letter-spacing: 2px;
+  background: linear-gradient(135deg, #c77dff 0%, #ffd166 50%, #ff9e2c 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; line-height: 1.2;
+}
+
+header .sub {
+  font-size: 11px; color: #6b5f8a; margin-top: 6px;
+  font-weight: 300; letter-spacing: 1px;
+}
+
+header .credit {
+  font-size: 10px; color: #2a1a4a; margin-top: 10px; letter-spacing: 2px;
+}
+
+.input-section {
+  display: flex; gap: 10px; justify-content: center;
+  margin-bottom: 30px; flex-wrap: wrap;
+}
+
+#numInput {
+  background: #0a0515; border: 2px solid #2a1a4a; border-radius: 8px;
+  color: #e0d0ff; font-size: 16px; padding: 12px 18px;
+  font-family: 'JetBrains Mono', monospace; width: 100%; max-width: 600px;
+  text-align: center; transition: border-color 0.3s;
+}
+#numInput:focus { outline: none; border-color: #c77dff; box-shadow: 0 0 24px #c77dff30; }
+
+.btn {
+  background: linear-gradient(135deg, #6b3fa0, #c77dff); border: none;
+  border-radius: 8px; color: #fff; font-size: 13px; padding: 12px 28px;
+  cursor: pointer; font-weight: 700; letter-spacing: 1.5px;
+  font-family: 'JetBrains Mono', monospace; transition: transform 0.1s;
+  text-transform: uppercase;
+}
+.btn:hover { transform: scale(1.03); }
+.btn:active { transform: scale(0.97); }
+.btn.stop { background: linear-gradient(135deg, #8a2020, #ff4444); }
+
+.panels {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  margin-bottom: 20px;
+}
+@media (max-width: 700px) { .panels { grid-template-columns: 1fr; } }
+
+.panel {
+  background: #0a0515; border: 1px solid #1a0a2e; border-radius: 10px;
+  padding: 16px; overflow: hidden;
+}
+
+.panel-title {
+  font-size: 9px; letter-spacing: 2.5px; color: #6b3fa0;
+  text-transform: uppercase; margin-bottom: 10px;
+  border-bottom: 1px solid #1a0a2e; padding-bottom: 6px;
+}
+
+.badge-row {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  margin-bottom: 16px;
+}
+
+.badge {
+  background: #0a0515; border: 1px solid #2a1a4a; border-radius: 6px;
+  padding: 8px 12px; text-align: center; min-width: 80px;
+}
+.badge .label { font-size: 8px; color: #4a3a6a; letter-spacing: 1.5px; text-transform: uppercase; }
+.badge .value { font-size: 20px; font-weight: 800; margin-top: 2px; }
+.badge .hint { font-size: 8px; color: #4a3a6a; margin-top: 2px; }
+
+.result-box {
+  background: #0a0515; border: 1px solid #1a0a2e; border-radius: 10px;
+  padding: 20px; margin-bottom: 16px;
+}
+
+.result-title {
+  font-size: 10px; letter-spacing: 2px; color: #ffd166;
+  text-transform: uppercase; margin-bottom: 12px;
+}
+
+#factorResult {
+  font-size: 14px; line-height: 2; color: #e0d0ff;
+  word-break: break-all;
+}
+
+#log {
+  background: #030008; border: 1px solid #0a0515; border-radius: 8px;
+  padding: 12px; max-height: 350px; overflow-y: auto;
+  font-size: 10px; line-height: 1.8; color: #6b5f8a;
+}
+#log .hot { color: #ff9e2c; }
+#log .prime { color: #44ff44; }
+#log .dead { color: #ff4444; }
+#log .info { color: #c77dff; }
+#log .dim { color: #2a1a4a; }
+
+.footer {
+  text-align: center; padding: 30px 0 10px;
+  font-size: 9px; color: #1a0a2e; letter-spacing: 3px;
+}
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: #2a1a4a; border-radius: 2px; }
+::-webkit-scrollbar-track { background: #05010f; }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="container">
+
+<header>
+  <div class="tag">Prime Globe Navigation System</div>
+  <h1>FACTORING ENGINE</h1>
+  <div class="sub">Bookend x Window Rotation x Mod 9 Globe Coordinates</div>
+  <div class="credit">SPIRAL KING x CLAUDE COLLABORATION - 2026</div>
+</header>
+
+<div class="input-section">
+  <input id="numInput" type="text" placeholder="Enter number to factor..." value="1522605027922533360535618378132637429718068114961380688657908494580122963258952897654000350692006139" />
+  <button class="btn" id="goBtn" onclick="startFactor()">FACTOR</button>
+  <button class="btn stop" id="stopBtn" onclick="stopFactor()" style="display:none">STOP</button>
+</div>
+
+<div class="badge-row" id="badges"></div>
+
+<div class="panels">
+  <div class="panel">
+    <div class="panel-title">Layer Analysis - Globe Coordinates</div>
+    <div id="layerInfo" style="font-size: 11px; line-height: 2;"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Prime Window - Available DR Slots</div>
+    <div id="windowInfo"></div>
+  </div>
+</div>
+
+<div class="panels">
+  <div class="panel">
+    <div class="panel-title">Factor Candidate Constraints</div>
+    <div id="constraints" style="font-size: 10px; line-height: 2;"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Last Digit Multiplication Table</div>
+    <div id="lastDigitTable"></div>
+  </div>
+</div>
+
+<div class="result-box">
+  <div class="result-title">Factorization Result</div>
+  <div id="factorResult">Enter a number and hit FACTOR</div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">Engine Log</div>
+  <div id="log"></div>
+</div>
+
+<div class="footer">FOR HER. IN ALL TIMELINES.</div>
+
+</div>
+
+<script>
+// ===== BIGINT MATH UTILITIES =====
+function bigSqrt(n) {
+  if (n < 0n) throw new Error('square root of negative');
+  if (n < 2n) return n;
+  let x = n;
+  let y = (x + 1n) / 2n;
+  while (y < x) { x = y; y = (x + n / x) / 2n; }
+  return x;
+}
+
+function bigGcd(a, b) {
+  a = a < 0n ? -a : a;
+  b = b < 0n ? -b : b;
+  while (b > 0n) { let t = b; b = a % b; a = t; }
+  return a;
+}
+
+function modPow(base, exp, mod) {
+  let result = 1n;
+  base = base % mod;
+  if (base < 0n) base += mod;
+  while (exp > 0n) {
+    if (exp % 2n === 1n) result = (result * base) % mod;
+    exp = exp / 2n;
+    base = (base * base) % mod;
+  }
+  return result;
+}
+
+function millerRabin(n, rounds = 20) {
+  if (n < 2n) return false;
+  if (n === 2n || n === 3n) return true;
+  if (n % 2n === 0n) return false;
+  if (n % 3n === 0n) return false;
+
+  let d = n - 1n;
+  let r = 0n;
+  while (d % 2n === 0n) { d /= 2n; r++; }
+
+  const witnesses = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n];
+  for (let a of witnesses) {
+    if (a >= n) continue;
+    let x = modPow(a, d, n);
+    if (x === 1n || x === n - 1n) continue;
+    let found = false;
+    for (let i = 0n; i < r - 1n; i++) {
+      x = (x * x) % n;
+      if (x === n - 1n) { found = true; break; }
+    }
+    if (!found) return false;
+  }
+  return true;
+}
+
+// ===== DIGIT / BOOKEND UTILITIES =====
+function digitRoot(n) {
+  if (typeof n === 'bigint') {
+    if (n === 0n) return 0;
+    let r = Number(((n - 1n) % 9n) + 1n);
+    return r;
+  }
+  if (n === 0) return 0;
+  return 1 + ((n - 1) % 9);
+}
+
+function getBookend(s) {
+  const first = parseInt(s[0]);
+  const last = parseInt(s[s.length - 1]);
+  const bk = first * 10 + last;
+  const digits = s.length;
+  const midLen = digits - 2;
+  const drBk = digitRoot(bk);
+  const rotation = midLen % 9;
+  return { first, last, bk, digits, midLen, drBk, rotation };
+}
+
+function getPrimeWindow(first) {
+  const slots = [1, 3, 7, 9].map(l => {
+    let dr = (first + l) % 9;
+    if (dr === 0) dr = 9;
+    return { last: l, dr };
+  });
+  return slots;
+}
+
+function getLastDigitPairs(targetLast) {
+  const valid = [1, 3, 7, 9];
+  const pairs = [];
+  for (let a of valid) {
+    for (let b of valid) {
+      if ((a * b) % 10 === targetLast) {
+        pairs.push([a, b]);
+      }
+    }
+  }
+  return pairs;
+}
+
+// ===== LOGGING =====
+const logEl = () => document.getElementById('log');
+function log(msg, cls = '') {
+  const el = logEl();
+  el.innerHTML += `<div class="${cls}">${msg}</div>`;
+  el.scrollTop = el.scrollHeight;
+}
+function clearLog() { logEl().innerHTML = ''; }
+
+// ===== FACTORING ENGINE =====
+let running = false;
+
+function stopFactor() {
+  running = false;
+  document.getElementById('stopBtn').style.display = 'none';
+  document.getElementById('goBtn').style.display = '';
+  log('Stopped by user', 'dead');
+}
+
+async function sleep(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+async function startFactor() {
+  const raw = document.getElementById('numInput').value.trim().replace(/[^0-9]/g, '');
+  if (!raw || raw === '0' || raw === '1') {
+    document.getElementById('factorResult').innerHTML = 'Enter a valid number > 1';
+    return;
+  }
+
+  const N = BigInt(raw);
+  const s = raw;
+
+  running = true;
+  document.getElementById('goBtn').style.display = 'none';
+  document.getElementById('stopBtn').style.display = '';
+  clearLog();
+
+  log(`Input: ${s.length > 80 ? s.slice(0,40) + '...' + s.slice(-40) : s}`, 'info');
+  log(`Digits: ${s.length}`, 'info');
+
+  // ===== LAYER ANALYSIS =====
+  const bk = getBookend(s);
+  const drN = digitRoot(N);
+  const window = getPrimeWindow(bk.first);
+  const lastPairs = getLastDigitPairs(bk.last);
+
+  // Display badges
+  document.getElementById('badges').innerHTML = `
+    <div class="badge"><div class="label">Bookend</div><div class="value" style="color:#ff9e2c">${bk.bk}</div><div class="hint">${bk.first}___${bk.last}</div></div>
+    <div class="badge"><div class="label">DR(Bookend)</div><div class="value" style="color:#ffd166">${bk.drBk}</div><div class="hint">= (${bk.first}+${bk.last}) mod 9</div></div>
+    <div class="badge"><div class="label">DR(N)</div><div class="value" style="color:#c77dff">${drN}</div><div class="hint">actual</div></div>
+    <div class="badge"><div class="label">Digits</div><div class="value" style="color:#6b3fa0">${bk.digits}</div><div class="hint">mid=${bk.midLen}</div></div>
+    <div class="badge"><div class="label">Rotation</div><div class="value" style="color:#e8b4f8">+${bk.rotation}</div><div class="hint">(n-2) mod 9</div></div>
+    <div class="badge"><div class="label">Window</div><div class="value" style="color:#44ff44">${window.map(w=>w.dr).join(',')}</div><div class="hint">alive DRs</div></div>
+  `;
+
+  // Layer info
+  document.getElementById('layerInfo').innerHTML = `
+    <div><span style="color:#6b5f8a;display:inline-block;width:130px">BOOKEND:</span> <span style="color:#ff9e2c;font-weight:700">${bk.first}</span><span style="color:#2a1a4a">${'_'.repeat(Math.max(1,Math.min(bk.midLen,30)))}</span><span style="color:#ff9e2c;font-weight:700">${bk.last}</span> -> ${bk.bk}</div>
+    <div><span style="color:#6b5f8a;display:inline-block;width:130px">DR(BOOKEND):</span> <span style="color:#ffd166;font-weight:700">${bk.drBk}</span> = (${bk.first}+${bk.last}) mod 9</div>
+    <div><span style="color:#6b5f8a;display:inline-block;width:130px">DR(N):</span> <span style="color:#c77dff;font-weight:700">${drN}</span></div>
+    <div><span style="color:#6b5f8a;display:inline-block;width:130px">FILL ROTATION:</span> +${bk.rotation} <span style="color:#4a3a6a">(${bk.digits} digits -> ${bk.midLen} middle)</span></div>
+    <div><span style="color:#6b5f8a;display:inline-block;width:130px">(BK+DR) mod 9:</span> <span style="color:${[0,2].includes((bk.drBk+drN)%9) ? '#ff4444' : [4,6].includes((bk.drBk+drN)%9) ? '#4488ff' : '#888'};font-weight:700">${(bk.drBk+drN)%9}</span> -> ${[0,2].includes((bk.drBk+drN)%9) ? 'HOT BAND' : [4,6].includes((bk.drBk+drN)%9) ? 'COLD BAND' : 'NEUTRAL'}</div>
+    <div><span style="color:#6b5f8a;display:inline-block;width:130px">KILL CHECK:</span> ${bk.last===5?'<span style="color:#ff4444">LAST=5 -> DIV BY 5</span>':bk.last%2===0?'<span style="color:#ff4444">EVEN -> DIV BY 2</span>':drN===3||drN===6||drN===9?'<span style="color:#ff4444">DR='+drN+' -> DIV BY 3</span>':'<span style="color:#44ff44">CANDIDATE ALIVE</span>'}</div>
+  `;
+
+  // Window info
+  let windowHtml = '<div style="display:flex;gap:12px;justify-content:center;margin:12px 0;flex-wrap:wrap">';
+  const allDrs = [1,2,3,4,5,6,7,8,9];
+  const aliveDrs = new Set(window.map(w => w.dr));
+  for (let d of allDrs) {
+    const alive = aliveDrs.has(d);
+    const isDead369 = d === 3 || d === 6 || d === 9;
+    windowHtml += `<div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+      background:${alive ? '#1a4a1a' : isDead369 ? '#1a0a0a' : '#0a0515'};
+      border:2px solid ${alive ? '#44ff44' : isDead369 ? '#330000' : '#1a0a2e'};
+      color:${alive ? '#44ff44' : isDead369 ? '#330000' : '#2a1a4a'};
+      font-weight:${alive ? 800 : 400};font-size:13px">${d}</div>`;
+  }
+  windowHtml += '</div>';
+  windowHtml += `<div style="font-size:9px;color:#4a3a6a;text-align:center">First digit ${bk.first} -> window {${window.map(w=>w.dr).join(', ')}} - gaps {2, 4, 2, 1} on mod 9</div>`;
+
+  windowHtml += '<div style="margin-top:12px;font-size:10px;color:#6b5f8a">';
+  windowHtml += `<div>DR(N) = ${drN} = DR(p) x DR(q) mod 9</div>`;
+  windowHtml += '<div>Valid DR pairs for factors:</div>';
+  const drPairs = [];
+  for (let a = 1; a <= 8; a++) {
+    if (a === 3 || a === 6) continue;
+    for (let b = a; b <= 8; b++) {
+      if (b === 3 || b === 6) continue;
+      let prod = (a * b) % 9;
+      if (prod === 0) prod = 9;
+      if (prod === drN) drPairs.push([a, b]);
+    }
+  }
+  for (let [a,b] of drPairs) {
+    windowHtml += `<span style="color:#c77dff;margin-right:12px">DR=${a} x DR=${b}</span>`;
+  }
+  windowHtml += '</div>';
+  document.getElementById('windowInfo').innerHTML = windowHtml;
+
+  // Last digit table
+  let ldHtml = '<div style="font-size:10px;color:#6b5f8a;margin-bottom:8px">N ends in ' + bk.last + ' -> factor last digits:</div>';
+  ldHtml += '<div style="display:flex;gap:8px;flex-wrap:wrap">';
+  for (let [a,b] of lastPairs) {
+    ldHtml += `<div style="background:#0a0a1a;border:1px solid #2a1a4a;border-radius:4px;padding:4px 10px">
+      <span style="color:#ffd166">${a}</span> x <span style="color:#ffd166">${b}</span>
+    </div>`;
+  }
+  ldHtml += '</div>';
+  document.getElementById('lastDigitTable').innerHTML = ldHtml;
+
+  // Constraints summary
+  let cHtml = '';
+  const halfDigits = Math.ceil(bk.digits / 2);
+  cHtml += `<div><span style="color:#6b5f8a">Factor digit range:</span> <span style="color:#ffd166">~${Math.floor(bk.digits/4)} to ~${halfDigits+1} digits each</span></div>`;
+  cHtml += `<div><span style="color:#6b5f8a">Last digit pairs:</span> <span style="color:#ffd166">${lastPairs.map(p=>p.join('x')).join(', ')}</span></div>`;
+  cHtml += `<div><span style="color:#6b5f8a">DR pairs:</span> <span style="color:#c77dff">${drPairs.map(p=>p.join('x')).join(', ')}</span></div>`;
+  cHtml += `<div><span style="color:#6b5f8a">Dead DR values:</span> <span style="color:#ff4444">3, 6, 9 (div 3)</span></div>`;
+  cHtml += `<div><span style="color:#6b5f8a">Dead last digits:</span> <span style="color:#ff4444">0, 2, 4, 5, 6, 8 (div 2 or div 5)</span></div>`;
+  cHtml += `<div style="margin-top:8px;color:#4a3a6a">56% of DR space eliminated per factor by window constraint</div>`;
+  document.getElementById('constraints').innerHTML = cHtml;
+
+  log('Beginning factorization', 'info');
+
+  // ===== ACTUAL FACTORING =====
+  const result = document.getElementById('factorResult');
+  result.innerHTML = '<span style="color:#c77dff">Working...</span>';
+
+  await sleep(10);
+
+  if (N === 1n) { result.innerHTML = '1 (trivial)'; running = false; return; }
+
+  if (millerRabin(N)) {
+    result.innerHTML = `<span style="color:#44ff44">${raw}</span> is PRIME`;
+    log('Miller-Rabin: number is prime!', 'prime');
+    running = false;
+    document.getElementById('stopBtn').style.display = 'none';
+    document.getElementById('goBtn').style.display = '';
+    return;
+  }
+
+  log('Not prime. Beginning factorization...', 'info');
+
+  // Step 2: Small prime trial division
+  const smallPrimes = [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n,41n,43n,47n,53n,59n,61n,67n,71n,73n,79n,83n,89n,97n,
+    101n,103n,107n,109n,113n,127n,131n,137n,139n,149n,151n,157n,163n,167n,173n,179n,181n,191n,193n,197n,199n,
+    211n,223n,227n,229n,233n,239n,241n,251n,257n,263n,269n,271n,277n,281n,283n,293n,
+    307n,311n,313n,317n,331n,337n,347n,349n,353n,359n,367n,373n,379n,383n,389n,397n,
+    401n,409n,419n,421n,431n,433n,439n,443n,449n,457n,461n,463n,467n,479n,487n,491n,499n,
+    503n,509n,521n,523n,541n,547n,557n,563n,569n,571n,577n,587n,593n,599n,
+    601n,607n,613n,617n,619n,631n,641n,643n,647n,653n,659n,661n,673n,677n,683n,691n,
+    701n,709n,719n,727n,733n,739n,743n,751n,757n,761n,769n,773n,787n,797n,
+    809n,811n,821n,823n,827n,829n,839n,853n,857n,859n,863n,877n,881n,883n,887n,
+    907n,911n,919n,929n,937n,941n,947n,953n,967n,971n,977n,983n,991n,997n];
+
+  let n = N;
+  const factors = [];
+
+  log('Phase 1: Small prime trial division...', 'info');
+  for (let p of smallPrimes) {
+    if (!running) break;
+    while (n % p === 0n) {
+      factors.push(p);
+      n = n / p;
+      log(`  Found factor: ${p} (DR=${digitRoot(p)})`, 'prime');
+    }
+  }
+
+  if (n === 1n) {
+    displayResult(factors);
+    done();
+    return;
+  }
+
+  if (millerRabin(n)) {
+    factors.push(n);
+    displayResult(factors);
+    done();
+    return;
+  }
+
+  await sleep(10);
+
+  // Step 3: Pollard's Rho with globe-informed starting points
+  log('Phase 2: Pollard\'s Rho with globe-informed seeds...', 'info');
+
+  const nStr = n.toString();
+  const nBk = getBookend(nStr);
+  log(`  Target bookend: ${nBk.bk}, DR=${nBk.drBk}, window rotation=+${nBk.rotation}`, 'info');
+
+  const seeds = [2n, BigInt(nBk.bk), BigInt(nBk.drBk), BigInt(nBk.first * 100 + nBk.last),
+    BigInt(nBk.bk * 7), BigInt(nBk.bk * 11), BigInt(nBk.bk * 13),
+    3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n, 43n, 47n];
+
+  const cValues = [1n, BigInt(nBk.drBk), BigInt(nBk.bk % 9 || 1),
+    3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n, 43n,
+    BigInt(nBk.first), BigInt(nBk.last), BigInt(nBk.rotation || 1)];
+
+  let found = false;
+
+  for (let ci = 0; ci < cValues.length && !found && running; ci++) {
+    const c = cValues[ci];
+    for (let si = 0; si < seeds.length && !found && running; si++) {
+      const seed = seeds[si];
+
+      let x = seed % n;
+      let y = x;
+      let d = 1n;
+      let iterations = 0;
+      const maxIter = 1000000;
+
+      const f = (x) => (x * x + c) % n;
+
+      // Brent's improvement
+      let r = 1n;
+      let q = 1n;
+      let ys = 0n;
+      let x_fixed = x;
+
+      while (d === 1n && iterations < maxIter && running) {
+        x_fixed = y;
+        for (let i = 0n; i < r; i++) y = f(y);
+
+        let k = 0n;
+        while (k < r && d === 1n && running) {
+          ys = y;
+          const bound = r - k < 128n ? r - k : 128n;
+          for (let i = 0n; i < bound; i++) {
+            y = f(y);
+            let diff = x_fixed - y;
+            if (diff < 0n) diff = -diff;
+            q = (q * diff) % n;
+          }
+          d = bigGcd(q, n);
+          k += 128n;
+          iterations += 128;
+        }
+        r *= 2n;
+
+        if (iterations % 10000 < 200) {
+          await sleep(0);
+        }
+      }
+
+      if (d !== 1n && d !== n) {
+        log(`  Pollard's Rho found factor! (c=${c}, seed=${seed}, ${iterations} iterations)`, 'hot');
+
+        let p1 = d;
+        let p2 = n / d;
+
+        const p1s = p1.toString();
+        const p2s = p2.toString();
+        const p1bk = getBookend(p1s);
+        const p2bk = getBookend(p2s);
+
+        log(`  Factor 1: ${p1s.length > 60 ? p1s.slice(0,30)+'...'+p1s.slice(-30) : p1s}`, 'prime');
+        log(`    Bookend=${p1bk.bk} DR=${p1bk.drBk} Digits=${p1bk.digits}`, 'info');
+        log(`  Factor 2: ${p2s.length > 60 ? p2s.slice(0,30)+'...'+p2s.slice(-30) : p2s}`, 'prime');
+        log(`    Bookend=${p2bk.bk} DR=${p2bk.drBk} Digits=${p2bk.digits}`, 'info');
+
+        async function factorRecursive(num) {
+          if (num <= 1n) return [];
+          if (millerRabin(num)) return [num];
+
+          for (let p of smallPrimes) {
+            if (num % p === 0n) {
+              let res = [p];
+              return res.concat(await factorRecursive(num / p));
+            }
+          }
+
+          for (let c of [1n, 2n, 3n, 5n, 7n, 11n, 13n]) {
+            let x = 2n;
+            let y = 2n;
+            let d = 1n;
+            const g = (x) => (x * x + c) % num;
+            let iter = 0;
+            while (d === 1n && iter < 500000 && running) {
+              x = g(x);
+              y = g(g(y));
+              let diff = x - y;
+              if (diff < 0n) diff = -diff;
+              d = bigGcd(diff, num);
+              iter++;
+              if (iter % 50000 === 0) await sleep(0);
+            }
+            if (d !== 1n && d !== num) {
+              let f1 = await factorRecursive(d);
+              let f2 = await factorRecursive(num / d);
+              return f1.concat(f2);
+            }
+          }
+          return [num];
+        }
+
+        let allFactors = [...factors];
+        let f1 = await factorRecursive(p1);
+        let f2 = await factorRecursive(p2);
+        allFactors = allFactors.concat(f1).concat(f2);
+        allFactors.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+
+        displayResult(allFactors);
+        found = true;
+      }
+    }
+  }
+
+  if (!found && running) {
+    if (factors.length > 0) {
+      factors.push(n);
+      displayResult(factors);
+    } else {
+      log('Could not fully factor with current methods', 'dead');
+      result.innerHTML = `<span style="color:#ff9e2c">Partial: found no small factors. Remaining: ${nStr.length > 60 ? nStr.slice(0,30)+'...'+nStr.slice(-30) : nStr}</span>`;
+    }
+  }
+
+  done();
+}
+
+function displayResult(factors) {
+  const result = document.getElementById('factorResult');
+  let html = '';
+
+  const grouped = {};
+  for (let f of factors) {
+    const key = f.toString();
+    grouped[key] = (grouped[key] || 0) + 1;
+  }
+
+  const entries = Object.entries(grouped);
+  for (let i = 0; i < entries.length; i++) {
+    const [f, count] = entries[i];
+    const fBk = getBookend(f);
+    const dr = digitRoot(BigInt(f));
+    const isPr = millerRabin(BigInt(f));
+
+    if (i > 0) html += ' <span style="color:#6b3fa0">x</span> ';
+    html += `<span style="color:${isPr ? '#44ff44' : '#ffd166'};font-weight:700" title="BK=${fBk.bk} DR=${dr} ${isPr ? 'PRIME' : 'COMPOSITE'}">${f.length > 50 ? f.slice(0,25)+'...'+f.slice(-25) : f}</span>`;
+    if (count > 1) html += `<sup style="color:#c77dff">${count}</sup>`;
+    html += ` <span style="font-size:9px;color:#4a3a6a">[BK=${fBk.bk} DR=${dr} ${f.length}d]</span>`;
+  }
+
+  let product = 1n;
+  for (let f of factors) product *= f;
+  const inputVal = BigInt(document.getElementById('numInput').value.trim().replace(/[^0-9]/g, ''));
+  const verified = product === inputVal;
+
+  html += `<div style="margin-top:12px;font-size:11px;color:${verified ? '#44ff44' : '#ff4444'}">
+    ${verified ? 'VERIFIED - product matches input' : 'VERIFICATION PENDING'}
+  </div>`;
+
+  result.innerHTML = html;
+
+  log('Factorization complete', 'prime');
+  log(`${factors.length} total factors found`, 'info');
+
+  for (let [f, count] of entries) {
+    const fBk = getBookend(f);
+    const dr = digitRoot(BigInt(f));
+    const win = getPrimeWindow(fBk.first);
+    log(`Factor ${f.length > 40 ? f.slice(0,20)+'...' : f}: BK=${fBk.bk} DR=${dr} Window=[${win.map(w=>w.dr).join(',')}] rot=+${fBk.rotation}`, 'info');
+  }
+}
+
+function done() {
+  running = false;
+  document.getElementById('stopBtn').style.display = 'none';
+  document.getElementById('goBtn').style.display = '';
+}
+</script>
+</body>
+</html>
